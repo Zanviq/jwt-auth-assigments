@@ -22,10 +22,17 @@ public class Member {
     @Column(nullable = false)
     private String role;
 
+    @Column(length = 512)
+    private String refreshToken;
+
     @Builder
     public Member(String username, String password, String role) {
         this.username = username;
         this.password = password;
         this.role = role;
+    }
+
+    public void updateRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
     }
 }

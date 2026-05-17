@@ -1,6 +1,7 @@
 package com.likelion.jwt.domain.auth.controller;
 
 import com.likelion.jwt.domain.auth.dto.request.LoginRequest;
+import com.likelion.jwt.domain.auth.dto.request.RefreshRequest;
 import com.likelion.jwt.domain.auth.dto.request.SignupRequest;
 import com.likelion.jwt.domain.auth.dto.response.MemberInfoResponse;
 import com.likelion.jwt.domain.auth.dto.response.TokenResponse;
@@ -28,6 +29,11 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+        return ResponseEntity.ok(authService.refresh(request.getRefreshToken()));
     }
 
     @GetMapping("/me")

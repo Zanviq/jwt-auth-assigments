@@ -35,7 +35,7 @@ public class AuthService {
         memberRepository.save(member);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TokenResponse login(LoginRequest request) {
         Member member = memberRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
@@ -44,8 +44,27 @@ public class AuthService {
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         }
 
-        String token = jwtUtil.generateToken(member.getUsername(), member.getRole());
-        return new TokenResponse(token);
+        String accessToken = jwtUtil.generateToken(member.getUsername(), member.getRole());
+        String refreshToken = jwtUtil.generateRefreshToken(member.getUsername());
+        member.updateRefreshToken(refreshToken);
+        return new TokenResponse(accessToken, refreshToken);
+    }
+
+    @Transactional
+    public TokenResponse refresh(String refreshToken) {
+        if (!jwtUtil.isValid(refreshToken)) {
+            throw new IllegalArgumentException("유효하지 않은 refreshToken입니다.");
+        }
+        String username = jwtUtil.getUsername(refreshToken);
+        Member member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+
+        if (!refreshToken.equals(member.getRefreshToken())) {
+            throw new IllegalArgumentException("저장된 refreshToken과 일치하지 않습니다.");
+        }
+
+        String newAccess = jwtUtil.generateToken(member.getUsername(), member.getRole());
+        return new TokenResponse(newAccess, refreshToken);
     }
 
     @Transactional(readOnly = true)
